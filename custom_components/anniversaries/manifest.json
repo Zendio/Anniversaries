@@ -1,11 +1,11 @@
 {
   "domain": "anniversaries",
   "name": "Anniversaries",
-  "codeowners": ["@pinkywafer"],
+  "codeowners": ["@Zendio"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/pinkywafer/Anniversaries",
-  "issue_tracker": "https://github.com/pinkywafer/Anniversaries/issues",
+  "documentation": "https://github.com/Zendio/Anniversaries",
+  "issue_tracker": "https://github.com/Zendio/Anniversaries/issues",
   "iot_class": "calculated",
   "requirements": [],
   "version": "7.0.0"
