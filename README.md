@@ -4,18 +4,6 @@
 > are migrated, while the sensor unit is standardized from free text such as
 > `Days` to Home Assistant's `d` unit.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/custom-components/hacs)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/pinkywafer/Anniversaries)](https://github.com/pinkywafer/Anniversaries/releases)
-![GitHub Release Date](https://img.shields.io/github/release-date/pinkywafer/Anniversaries)
-[![GitHub](https://img.shields.io/github/license/pinkywafer/Anniversaries)](LICENSE)
-
-[![Maintenance](https://img.shields.io/badge/Maintained%3F-Yes-brightgreen.svg)](https://github.com/pinkywafer/Anniversaries/graphs/commit-activity)
-[![GitHub issues](https://img.shields.io/github/issues/pinkywafer/Anniversaries)](https://github.com/pinkywafer/Anniversaries/issues)
-
-[![Buy me a coffee](https://img.shields.io/static/v1.svg?label=Buy%20me%20a%20coffee&logo=buy%20me%20a%20coffee&logoColor=white&labelColor=ff69b4&message=donate&color=Black)](https://www.buymeacoffee.com/V3q9id4)
-
-[![Support Pinkywafer on Patreon][patreon-shield]][patreon]
-
 The 'anniversaries' component is a Home Assistant custom sensor which counts down to a recurring date such as birthdays, but can be used for any anniversary which occurs annually on the same date.
 
 Any configured anniversaries are added to `calendar.anniversaries`, which shows the next configured anniversary and returns sorted upcoming events to calendar consumers.
