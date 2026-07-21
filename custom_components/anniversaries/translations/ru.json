@@ -1,0 +1,63 @@
+{
+  "config": {
+    "title": "Годовщины",
+    "step": {
+      "user": {
+        "title": "Годовщины",
+        "description": "Введите имя сенсора и настройте параметры. Подробности на https://github.com/pinkywafer/Anniversaries",
+        "data": {
+          "name": "Название",
+          "date": "Первая дата (ГГГГ-ММ-ДД) или если не известен год (ММ-ДД)",
+          "one_time": "Однократное событие (Без повторений)",
+          "show_half_anniversary": "Показать атрибуты полугодия",
+          "count_up": "Count up (count down is default)"
+        }
+      },
+      "icons": {
+        "title": "Годовщины",
+        "description": "Настройка иконки. Подробнее на https://github.com/pinkywafer/Anniversaries",
+        "data": {
+          "icon_normal": "Иконка",
+          "icon_today": "Иконка если годовщина сегодня",
+          "days_as_soon": "За сколько дней предупреждать",
+          "icon_soon": "Иконка для предупреждения"
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Формат даты не верен. Пожалуйста используйте формат 'ГГГГ-ММ-ДД' или 'ММ-ДД'"
+    },
+    "abort": {
+      "already_configured": "This anniversary is already configured",
+      "already_in_progress": "This anniversary is already being configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Годовщины",
+        "description": "Настрока параметров. Подробнее на https://github.com/pinkywafer/Anniversaries",
+        "data": {
+          "name": "Название",
+          "date": "Первая дата (ГГГГ-ММ-ДД) или если не известен год (ММ-ДД)",
+          "one_time": "Однократное событие (Без повторений)",
+          "show_half_anniversary": "Показать атрибуты полугодия",
+          "count_up": "Count up (count down is default)"
+        }
+      },
+      "icons": {
+        "title": "Годовщины",
+        "description": "Настройка иконки. Подробнее на https://github.com/pinkywafer/Anniversaries",
+        "data": {
+          "icon_normal": "Иконка",
+          "icon_today": "Иконка если годовщина сегодня",
+          "days_as_soon": "За сколько дней предупреждать",
+          "icon_soon": "Иконка для предупреждения"
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Формат даты не верен. Пожалуйста используйте формат 'ГГГГ-ММ-ДД' или 'ММ-ДД'."
+    }
+  }
+}

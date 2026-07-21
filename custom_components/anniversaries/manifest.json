@@ -1,0 +1,12 @@
+{
+  "domain": "anniversaries",
+  "name": "Anniversaries",
+  "codeowners": ["@pinkywafer"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/pinkywafer/Anniversaries",
+  "issue_tracker": "https://github.com/pinkywafer/Anniversaries/issues",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "7.0.0"
+}
