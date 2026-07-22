@@ -1,12 +1,26 @@
-"""Tests for anniversary date calculations."""
+"""Tests for pure anniversary date calculations."""
 
 from datetime import date
 
 import pytest
+import voluptuous as vol
 
-from custom_components.anniversaries.const import SENSOR_SCHEMA
+from custom_components.anniversaries.const import (
+    CONF_DATE_ENTITY,
+    CONF_DATE_SOURCE,
+    CONF_DATE_TEMPLATE,
+    LEAP_FEBRUARY_28,
+    LEAP_MARCH_1,
+    LEAP_ONLY,
+    SENSOR_SCHEMA,
+    SOURCE_ENTITY,
+    SOURCE_TEMPLATE,
+    normalize_config,
+    validate_date,
+)
 from custom_components.anniversaries.model import (
     calculate_anniversary,
+    iter_occurrences,
     parse_anniversary_date,
 )
 
@@ -47,23 +61,41 @@ def test_countdown_and_age_before_anniversary() -> None:
 def test_count_up_uses_previous_occurrence() -> None:
     """Recurring count-up sensors count from the previous occurrence."""
     result = calculate_anniversary(
-        parse_anniversary_date("08-01"),
-        date(2026, 8, 11),
-        count_up=True,
+        parse_anniversary_date("08-01"), date(2026, 8, 11), count_up=True
     )
     assert result.state == 10
     assert result.next_date == date(2027, 8, 1)
 
 
-def test_leap_day_maps_to_february_28() -> None:
-    """Leap-day anniversaries remain usable in non-leap years."""
-    result = calculate_anniversary(parse_anniversary_date("02-29"), date(2026, 2, 27))
-    assert result.next_date == date(2026, 2, 28)
-    assert result.days_remaining == 1
+@pytest.mark.parametrize(
+    ("policy", "expected"),
+    [
+        (LEAP_FEBRUARY_28, date(2026, 2, 28)),
+        (LEAP_MARCH_1, date(2026, 3, 1)),
+        (LEAP_ONLY, date(2028, 2, 29)),
+    ],
+)
+def test_leap_day_policies(policy: str, expected: date) -> None:
+    """Every supported non-leap-year policy is deterministic."""
+    result = calculate_anniversary(
+        parse_anniversary_date("02-29"),
+        date(2026, 2, 27),
+        leap_day_policy=policy,
+    )
+    assert result.next_date == expected
+
+
+def test_occurrences_expand_complete_range() -> None:
+    """A multi-year query returns every annual occurrence."""
+    assert iter_occurrences(
+        parse_anniversary_date("2000-08-01"),
+        date(2026, 1, 1),
+        date(2030, 1, 1),
+    ) == [date(year, 8, 1) for year in range(2026, 2030)]
 
 
 def test_half_anniversary_is_calculated() -> None:
-    """Half-anniversary dates are calculated for every date source."""
+    """Half-anniversary dates clamp correctly across month lengths."""
     result = calculate_anniversary(
         parse_anniversary_date("2000-01-31"),
         date(2026, 2, 1),
@@ -95,4 +127,26 @@ def test_legacy_yaml_options_remain_accepted() -> None:
         }
     )
     assert validated["date"] == "02-29"
-    assert validated["unit_of_measurement"] == "Days"
+
+
+def test_legacy_validation_and_source_normalization() -> None:
+    """Legacy schemas reject ambiguity and identify dynamic source types."""
+    assert validate_date("08-01") == "08-01"
+    with pytest.raises(vol.Invalid):
+        validate_date("02-30")
+    assert (
+        normalize_config({CONF_DATE_TEMPLATE: "{{ now() }}"})[CONF_DATE_SOURCE]
+        == SOURCE_TEMPLATE
+    )
+    assert (
+        normalize_config({CONF_DATE_ENTITY: "date.event"})[CONF_DATE_SOURCE]
+        == SOURCE_ENTITY
+    )
+    with pytest.raises(vol.Invalid):
+        SENSOR_SCHEMA({"name": "Missing date"})
+    with pytest.raises(vol.Invalid):
+        SENSOR_SCHEMA(
+            {"name": "Ambiguous", "date": "08-01", CONF_DATE_ENTITY: "date.x"}
+        )
+    with pytest.raises(vol.Invalid):
+        SENSOR_SCHEMA({"name": "Invalid", "date": "02-30"})

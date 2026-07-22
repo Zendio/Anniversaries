@@ -32,7 +32,7 @@ jobs:
         run: |
           cd custom_components/anniversaries
           zip -r "$GITHUB_WORKSPACE/anniversaries.zip" . \
-            -x "*/__pycache__/*" "*.py[cod]" ".DS_Store"
+            -x "*/__pycache__/*" "__pycache__/*" "*.py[cod]" ".DS_Store"
 
       - name: Publish GitHub release
         env:

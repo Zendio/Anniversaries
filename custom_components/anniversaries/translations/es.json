@@ -1,63 +1,122 @@
 {
+  "title": "Anniversaries",
   "config": {
-    "title": "Aniversarios",
     "step": {
       "user": {
-        "title": "Aniversarios",
-        "description": "Ingrese el nombre del sensor y configure los parámetros. Más información en https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "Nombre amistoso",
-          "date": "Primera fecha (yyyy-mm-dd) o (mm-dd) si el año es desconocido",
-          "one_time": "One Time Event (Non-recurring)",
-          "show_half_anniversary": "Muestra los atributos a la mitad del aniversario",
-          "count_up": "Count up (count down is default)"
-        }
-      },
-      "icons": {
-        "title": "Aniversarios",
-        "description": "Ingrese el nombre del sensor y configure los parámetros. Más información en https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "Icono",
-          "icon_today": "Icono para cuando el aniversario es hoy",
-          "days_as_soon": "Número de días para considerar que el aniversario esta a punto de cumplirse",
-          "icon_soon": "Icono para cuando el aniversario esta a punto de cumplirse"
-        }
+        "title": "Anniversaries",
+        "description": "Set up the Anniversaries helper. You can add anniversaries in the next step."
       }
-    },
-    "error": {
-      "invalid_date": "La fecha no es válida. Por favor, introduza un valor valido 'YYYY-MM-DD'  o 'MM-DD' fecha"
     },
     "abort": {
-      "already_configured": "This anniversary is already configured",
-      "already_in_progress": "This anniversary is already being configured"
+      "single_instance_allowed": "Only one Anniversaries integration can be configured.",
+      "already_configured": "Anniversaries is already configured.",
+      "imported": "The anniversary was imported into Anniversaries."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Aniversarios",
-        "description": "Cambiar los parámetros del sensor. Más información en https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "Nombre amistoso",
-          "date": "Primera fecha (yyyy-mm-dd) o (mm-dd) si el año es desconocido",
-          "one_time": "One Time Event (Non-recurring)",
-          "show_half_anniversary": "Muestra los atributos a la mitad del aniversario",
-          "count_up": "Count up (count down is default)"
+  "config_subentries": {
+    "anniversary": {
+      "title": "Anniversary",
+      "step": {
+        "user": {
+          "title": "Add anniversary",
+          "description": "Choose what this date represents and how it behaves.",
+          "data": {
+            "name": "Nombre amistoso",
+            "anniversary_type": "Type",
+            "date_source": "Date source",
+            "group": "Calendar group (optional)",
+            "count_up": "Count up (count down is default)",
+            "one_time": "One Time Event (Non-recurring)",
+            "show_half_anniversary": "Muestra los atributos a la mitad del aniversario"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit anniversary",
+          "description": "Change the anniversary details.",
+          "data": {
+            "name": "Nombre amistoso",
+            "anniversary_type": "Type",
+            "date_source": "Date source",
+            "group": "Calendar group (optional)",
+            "count_up": "Count up (count down is default)",
+            "one_time": "One Time Event (Non-recurring)",
+            "show_half_anniversary": "Muestra los atributos a la mitad del aniversario"
+          }
+        },
+        "date": {
+          "title": "Date source",
+          "description": "A fixed date may use YYYY-MM-DD, or MM-DD when the original year is unknown.",
+          "data": {
+            "date": "Primera fecha (yyyy-mm-dd) o (mm-dd) si el año es desconocido",
+            "date_entity": "Date or input datetime entity",
+            "date_template": "Date template"
+          }
+        },
+        "display": {
+          "title": "Display options",
+          "description": "Configure leap-day behavior and dynamic icons.",
+          "data": {
+            "leap_day_policy": "Leap-day policy",
+            "icon_normal": "Icono",
+            "icon_today": "Icono para cuando el aniversario es hoy",
+            "days_as_soon": "Número de días para considerar que el aniversario esta a punto de cumplirse",
+            "icon_soon": "Icono para cuando el aniversario esta a punto de cumplirse"
+          }
         }
       },
-      "icons": {
-        "title": "Aniversarios",
-        "description": "Cambiar los parámetros del sensor. Más información en https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "Icono",
-          "icon_today": "Icono para cuando el aniversario es hoy",
-          "days_as_soon": "Número de días para considerar que el aniversario esta a punto de cumplirse",
-          "icon_soon": "Icono para cuando el aniversario esta a punto de cumplirse"
-        }
+      "error": {
+        "invalid_date": "La fecha no es válida. Por favor, introduza un valor valido 'YYYY-MM-DD'  o 'MM-DD' fecha"
+      },
+      "abort": {
+        "reconfigure_successful": "The anniversary was updated."
+      }
+    }
+  },
+  "selector": {
+    "anniversary_type": {
+      "options": {
+        "birthday": "Birthday",
+        "wedding": "Wedding anniversary",
+        "memorial": "Memorial",
+        "custom": "Custom"
       }
     },
-    "error": {
-      "invalid_date": "La fecha no es válida. Por favor, introduza un valor valido 'YYYY-MM-DD' o 'MM-DD'"
+    "date_source": {
+      "options": {
+        "fixed": "Fixed date",
+        "entity": "Date entity",
+        "template": "Template"
+      }
+    },
+    "leap_day_policy": {
+      "options": {
+        "february_28": "Use February 28",
+        "march_1": "Use March 1",
+        "leap_years_only": "Leap years only"
+      }
+    }
+  },
+  "issues": {
+    "invalid_date_source": {
+      "title": "Invalid date source for {name}",
+      "description": "The configured date source for {name} does not currently return a supported date.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Repair {name}",
+            "description": "Replace the invalid source with a fixed YYYY-MM-DD or MM-DD date.",
+            "data": {
+              "date": "Replacement date"
+            }
+          }
+        },
+        "error": {
+          "invalid_date": "Enter a valid YYYY-MM-DD or MM-DD date."
+        },
+        "abort": {
+          "anniversary_not_found": "This anniversary no longer exists."
+        }
+      }
     }
   }
 }

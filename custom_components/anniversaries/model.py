@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from calendar import monthrange
+from calendar import isleap, monthrange
 from dataclasses import dataclass
 from datetime import date
+
+LEAP_FEBRUARY_28 = "february_28"
+LEAP_MARCH_1 = "march_1"
+LEAP_ONLY = "leap_years_only"
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,24 +53,26 @@ def parse_anniversary_date(value: str, *, one_time: bool = False) -> Anniversary
         raise ValueError(f"Invalid anniversary date: {value}")
     try:
         month, day = (int(part) for part in parts)
-        # A leap year is deliberately used so 02-29 is accepted.
         parsed = date(2000, month, day)
     except ValueError as err:
         raise ValueError(f"Invalid anniversary date: {value}") from err
     return AnniversaryDate(parsed, False)
 
 
-def _date_in_year(value: date, year: int) -> date:
-    """Return the anniversary in a year, mapping leap day to February 28."""
-    try:
+def date_in_year(value: date, year: int, leap_day_policy: str) -> date | None:
+    """Return an occurrence in a year using the configured leap-day policy."""
+    if value.month != 2 or value.day != 29 or isleap(year):
         return value.replace(year=year)
-    except ValueError:
-        if value.month == 2 and value.day == 29:
-            return date(year, 2, 28)
-        raise
+    if leap_day_policy == LEAP_FEBRUARY_28:
+        return date(year, 2, 28)
+    if leap_day_policy == LEAP_MARCH_1:
+        return date(year, 3, 1)
+    if leap_day_policy == LEAP_ONLY:
+        return None
+    raise ValueError(f"Unknown leap-day policy: {leap_day_policy}")
 
 
-def _shift_months(value: date, months: int) -> date:
+def shift_months(value: date, months: int) -> date:
     """Shift a date by a number of months, clamping to the final valid day."""
     month_index = value.month - 1 + months
     year = value.year + month_index // 12
@@ -75,20 +81,44 @@ def _shift_months(value: date, months: int) -> date:
     return date(year, month, day)
 
 
-def _next_recurring(value: date, today: date) -> date:
+def _next_recurring(value: date, today: date, leap_day_policy: str) -> date:
     """Return today's or the next annual occurrence."""
-    candidate = _date_in_year(value, today.year)
-    if candidate < today:
-        candidate = _date_in_year(value, today.year + 1)
-    return candidate
+    year = today.year
+    while True:
+        candidate = date_in_year(value, year, leap_day_policy)
+        if candidate is not None and candidate >= today:
+            return candidate
+        year += 1
 
 
-def _previous_recurring(value: date, today: date) -> date:
+def _previous_recurring(value: date, today: date, leap_day_policy: str) -> date:
     """Return today's or the previous annual occurrence."""
-    candidate = _date_in_year(value, today.year)
-    if candidate > today:
-        candidate = _date_in_year(value, today.year - 1)
-    return candidate
+    year = today.year
+    while True:
+        candidate = date_in_year(value, year, leap_day_policy)
+        if candidate is not None and candidate <= today:
+            return candidate
+        year -= 1
+
+
+def iter_occurrences(
+    anniversary: AnniversaryDate,
+    start: date,
+    end: date,
+    *,
+    one_time: bool = False,
+    leap_day_policy: str = LEAP_FEBRUARY_28,
+) -> list[date]:
+    """Return occurrences in the half-open date range."""
+    original = anniversary.value
+    if one_time:
+        return [original] if start <= original < end else []
+    occurrences: list[date] = []
+    for year in range(start.year - 1, end.year + 1):
+        candidate = date_in_year(original, year, leap_day_policy)
+        if candidate is not None and start <= candidate < end:
+            occurrences.append(candidate)
+    return sorted(set(occurrences))
 
 
 def calculate_anniversary(
@@ -98,14 +128,21 @@ def calculate_anniversary(
     one_time: bool = False,
     count_up: bool = False,
     show_half_anniversary: bool = False,
+    leap_day_policy: str = LEAP_FEBRUARY_28,
 ) -> AnniversaryResult:
     """Calculate the anniversary state and attributes."""
     original = anniversary.value
-    next_date = original if one_time else _next_recurring(original, today)
+    next_date = (
+        original if one_time else _next_recurring(original, today, leap_day_policy)
+    )
     days_remaining = (next_date - today).days
 
     if count_up:
-        previous_date = original if one_time else _previous_recurring(original, today)
+        previous_date = (
+            original
+            if one_time
+            else _previous_recurring(original, today, leap_day_policy)
+        )
         state = (today - previous_date).days
     else:
         state = days_remaining
@@ -114,14 +151,22 @@ def calculate_anniversary(
     current_years: int | None = None
     if anniversary.year_known:
         years_at_next = next_date.year - original.year
-        most_recent = original if one_time else _previous_recurring(original, today)
+        most_recent = (
+            original
+            if one_time
+            else _previous_recurring(original, today, leap_day_policy)
+        )
         current_years = most_recent.year - original.year
 
     half_date: date | None = None
     half_days: int | None = None
     if show_half_anniversary:
-        first_half = _shift_months(original, 6)
-        half_date = first_half if one_time else _next_recurring(first_half, today)
+        first_half = shift_months(original, 6)
+        half_date = (
+            first_half
+            if one_time
+            else _next_recurring(first_half, today, leap_day_policy)
+        )
         half_days = (half_date - today).days
 
     display_date = original if anniversary.year_known else next_date

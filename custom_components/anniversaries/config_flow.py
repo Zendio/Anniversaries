@@ -1,48 +1,96 @@
-"""Config and options flows for Anniversaries."""
+"""Config entry and anniversary subentry flows."""
 
 from __future__ import annotations
 
 import uuid
-from copy import deepcopy
-from typing import Any
+from types import MappingProxyType
+from typing import Any, override
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
+from homeassistant.config_entries import (
+    SOURCE_USER,
+    ConfigEntry,
+    ConfigFlowResult,
+    ConfigSubentry,
+    ConfigSubentryFlow,
+    FlowType,
+    SubentryFlowContext,
+    SubentryFlowResult,
+)
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    ANNIVERSARY_TYPES,
+    CALENDAR_NAME,
     CONF_COUNT_UP,
     CONF_DATE,
+    CONF_DATE_ENTITY,
+    CONF_DATE_SOURCE,
+    CONF_DATE_TEMPLATE,
+    CONF_GROUP,
     CONF_HALF_ANNIVERSARY,
     CONF_ICON_NORMAL,
     CONF_ICON_SOON,
     CONF_ICON_TODAY,
+    CONF_LEAP_DAY,
     CONF_ONE_TIME,
     CONF_SOON,
+    CONF_TYPE,
+    DATA_MIGRATED_TO,
+    DATA_PENDING_IMPORT,
+    DATE_SOURCES,
     DEFAULT_COUNT_UP,
+    DEFAULT_DATE_SOURCE,
+    DEFAULT_GROUP,
     DEFAULT_HALF_ANNIVERSARY,
     DEFAULT_ICON_NORMAL,
     DEFAULT_ICON_SOON,
     DEFAULT_ICON_TODAY,
+    DEFAULT_LEAP_DAY,
     DEFAULT_ONE_TIME,
     DEFAULT_SOON,
+    DEFAULT_TYPE,
     DOMAIN,
+    LEAP_POLICIES,
+    SOURCE_ENTITY,
+    SOURCE_FIXED,
+    SOURCE_TEMPLATE,
+    SUBENTRY_TYPE_ANNIVERSARY,
+    normalize_config,
 )
 from .model import parse_anniversary_date
 
 
-def _main_schema(defaults: dict[str, Any]) -> vol.Schema:
-    """Return the main config schema."""
+def _select(options: tuple[str, ...], translation_key: str) -> selector.SelectSelector:
+    """Return a translated dropdown selector."""
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=list(options),
+            mode=selector.SelectSelectorMode.DROPDOWN,
+            translation_key=translation_key,
+        )
+    )
+
+
+def _details_schema(defaults: dict[str, Any]) -> vol.Schema:
+    """Return general anniversary fields."""
     return vol.Schema(
         {
             vol.Required(
                 CONF_NAME, default=defaults.get(CONF_NAME, "")
             ): selector.TextSelector(),
             vol.Required(
-                CONF_DATE, default=defaults.get(CONF_DATE, "")
+                CONF_TYPE, default=defaults.get(CONF_TYPE, DEFAULT_TYPE)
+            ): _select(ANNIVERSARY_TYPES, "anniversary_type"),
+            vol.Required(
+                CONF_DATE_SOURCE,
+                default=defaults.get(CONF_DATE_SOURCE, DEFAULT_DATE_SOURCE),
+            ): _select(DATE_SOURCES, "date_source"),
+            vol.Optional(
+                CONF_GROUP, default=defaults.get(CONF_GROUP, DEFAULT_GROUP)
             ): selector.TextSelector(),
             vol.Required(
                 CONF_COUNT_UP, default=defaults.get(CONF_COUNT_UP, DEFAULT_COUNT_UP)
@@ -58,10 +106,43 @@ def _main_schema(defaults: dict[str, Any]) -> vol.Schema:
     )
 
 
-def _icon_schema(defaults: dict[str, Any]) -> vol.Schema:
-    """Return the icon config schema."""
+def _date_schema(source: str, defaults: dict[str, Any]) -> vol.Schema:
+    """Return source-specific date fields."""
+    if source == SOURCE_ENTITY:
+        return vol.Schema(
+            {
+                vol.Required(
+                    CONF_DATE_ENTITY, default=defaults.get(CONF_DATE_ENTITY)
+                ): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain=["date", "input_datetime"])
+                )
+            }
+        )
+    if source == SOURCE_TEMPLATE:
+        return vol.Schema(
+            {
+                vol.Required(
+                    CONF_DATE_TEMPLATE, default=defaults.get(CONF_DATE_TEMPLATE, "")
+                ): selector.TemplateSelector()
+            }
+        )
     return vol.Schema(
         {
+            vol.Required(
+                CONF_DATE, default=defaults.get(CONF_DATE, "")
+            ): selector.TextSelector()
+        }
+    )
+
+
+def _display_schema(defaults: dict[str, Any]) -> vol.Schema:
+    """Return presentation and leap-day fields."""
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_LEAP_DAY,
+                default=defaults.get(CONF_LEAP_DAY, DEFAULT_LEAP_DAY),
+            ): _select(LEAP_POLICIES, "leap_day_policy"),
             vol.Required(
                 CONF_ICON_NORMAL,
                 default=defaults.get(CONF_ICON_NORMAL, DEFAULT_ICON_NORMAL),
@@ -85,109 +166,174 @@ def _icon_schema(defaults: dict[str, Any]) -> vol.Schema:
     )
 
 
-def _valid_date(user_input: dict[str, Any]) -> bool:
-    """Return whether input contains a valid supported date."""
-    try:
-        parse_anniversary_date(
-            user_input[CONF_DATE], one_time=user_input[CONF_ONE_TIME]
-        )
-    except ValueError:
-        return False
-    return True
-
-
-class AnniversariesConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle an Anniversaries config flow."""
-
-    VERSION = 2
-    MINOR_VERSION = 1
+class AnniversarySubentryFlowHandler(ConfigSubentryFlow):
+    """Add and reconfigure anniversary subentries."""
 
     def __init__(self) -> None:
-        """Initialize the flow."""
+        """Initialize a subentry flow."""
         self._data: dict[str, Any] = {}
+        self._reconfigure = False
 
+    def _defaults(self) -> dict[str, Any]:
+        """Return existing values when reconfiguring."""
+        if self._reconfigure:
+            return dict(self._get_reconfigure_subentry().data)
+        return {}
+
+    @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Handle the initial step."""
-        errors: dict[str, str] = {}
+    ) -> SubentryFlowResult:
+        """Collect general anniversary details."""
         if user_input is not None:
-            if not _valid_date(user_input):
-                errors["base"] = "invalid_date"
-            else:
-                self._data.update(user_input)
-                return await self.async_step_icons()
+            self._data.update(user_input)
+            return await self.async_step_date()
         return self.async_show_form(
-            step_id="user",
-            data_schema=_main_schema(user_input or {}),
+            step_id="user", data_schema=_details_schema(self._defaults())
+        )
+
+    @override
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Reconfigure an existing anniversary."""
+        self._reconfigure = True
+        if not self._data:
+            self._data.update(self._defaults())
+        if user_input is not None:
+            self._data.update(user_input)
+            return await self.async_step_date()
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=_details_schema(self._data)
+        )
+
+    async def async_step_date(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Collect and validate the selected date source."""
+        errors: dict[str, str] = {}
+        source = self._data[CONF_DATE_SOURCE]
+        if user_input is not None:
+            if source == SOURCE_FIXED:
+                try:
+                    parse_anniversary_date(
+                        user_input[CONF_DATE],
+                        one_time=self._data[CONF_ONE_TIME],
+                    )
+                except ValueError:
+                    errors["base"] = "invalid_date"
+            if not errors:
+                for key in (CONF_DATE, CONF_DATE_ENTITY, CONF_DATE_TEMPLATE):
+                    self._data.pop(key, None)
+                self._data.update(user_input)
+                return await self.async_step_display()
+        return self.async_show_form(
+            step_id="date",
+            data_schema=_date_schema(
+                source, user_input or self._data or self._defaults()
+            ),
             errors=errors,
         )
 
-    async def async_step_icons(
+    async def async_step_display(
         self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Configure icons."""
+    ) -> SubentryFlowResult:
+        """Collect presentation options and finish the flow."""
         if user_input is not None:
             self._data.update(user_input)
-            await self.async_set_unique_id(str(uuid.uuid4()))
-            return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
-        return self.async_show_form(step_id="icons", data_schema=_icon_schema({}))
+            name = self._data[CONF_NAME]
+            if self._reconfigure:
+                entry = self._get_entry()
+                subentry = self._get_reconfigure_subentry()
+                return self.async_update_and_abort(
+                    entry, subentry, title=name, data=self._data
+                )
+            return self.async_create_entry(
+                title=name,
+                data=self._data,
+                unique_id=str(uuid.uuid4()),
+            )
+        return self.async_show_form(
+            step_id="display", data_schema=_display_schema(self._data)
+        )
 
+
+class AnniversariesConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Create the single Anniversaries hub entry."""
+
+    VERSION = 3
+    MINOR_VERSION = 0
+
+    @classmethod
+    @callback
+    @override
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        """Return supported subentry flow handlers."""
+        return {SUBENTRY_TYPE_ANNIVERSARY: AnniversarySubentryFlowHandler}
+
+    @override
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Create the one hub entry; adding an anniversary follows immediately."""
+        if self._async_current_entries():
+            return self.async_abort(reason="single_instance_allowed")
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title=CALENDAR_NAME, data={})
+
+    @override
+    async def async_on_create_entry(self, result: ConfigFlowResult) -> ConfigFlowResult:
+        """Start the first anniversary subentry flow after UI setup."""
+        if self.source != SOURCE_USER:
+            return result
+        entry = result["result"]
+        subentry_result = await self.hass.config_entries.subentries.async_init(
+            (entry.entry_id, SUBENTRY_TYPE_ANNIVERSARY),
+            context=SubentryFlowContext(source=SOURCE_USER),
+        )
+        result["next_flow"] = (
+            FlowType.CONFIG_SUBENTRIES_FLOW,
+            subentry_result["flow_id"],
+        )
+        return result
+
+    @override
     async def async_step_import(self, user_input: dict[str, Any]) -> ConfigFlowResult:
-        """Import one legacy YAML anniversary as a normal config entry."""
+        """Import a legacy YAML anniversary into the hub."""
         from . import yaml_unique_id
 
-        await self.async_set_unique_id(yaml_unique_id(user_input))
-        self._abort_if_unique_id_configured(updates=user_input)
-        return self.async_create_entry(title=user_input[CONF_NAME], data=user_input)
+        data = normalize_config(user_input)
+        unique_id = yaml_unique_id(user_input)
+        entries = [
+            entry
+            for entry in self._async_current_entries()
+            if DATA_MIGRATED_TO not in entry.data
+        ]
+        if not entries:
+            await self.async_set_unique_id(DOMAIN)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(
+                title=CALENDAR_NAME,
+                data={DATA_PENDING_IMPORT: {"data": data, "unique_id": unique_id}},
+            )
 
-    @staticmethod
-    @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlowHandler:
-        """Return the options flow."""
-        return OptionsFlowHandler()
-
-
-class OptionsFlowHandler(config_entries.OptionsFlowWithReload):
-    """Edit Anniversaries options and reload automatically."""
-
-    def __init__(self) -> None:
-        """Initialize the options flow."""
-        self._data: dict[str, Any] = {}
-
-    def _current(self) -> dict[str, Any]:
-        """Return merged current configuration."""
-        current = deepcopy(dict(self.config_entry.data))
-        current.update(self.config_entry.options)
-        return current
-
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Edit primary parameters."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            if not _valid_date(user_input):
-                errors["base"] = "invalid_date"
-            else:
-                self._data.update(user_input)
-                return await self.async_step_icons()
-        defaults = user_input or self._current()
-        return self.async_show_form(
-            step_id="init", data_schema=_main_schema(defaults), errors=errors
-        )
-
-    async def async_step_icons(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Edit icon parameters."""
-        if user_input is not None:
-            self._data.update(user_input)
-            if self.config_entry.title != self._data[CONF_NAME]:
-                self.hass.config_entries.async_update_entry(
-                    self.config_entry, title=self._data[CONF_NAME]
+        entry = entries[0]
+        for subentry in entry.subentries.values():
+            if subentry.unique_id == unique_id:
+                self.hass.config_entries.async_update_subentry(
+                    entry, subentry, title=data[CONF_NAME], data=data
                 )
-            return self.async_create_entry(data=self._data)
-        return self.async_show_form(
-            step_id="icons", data_schema=_icon_schema(self._current())
+                return self.async_abort(reason="imported")
+        self.hass.config_entries.async_add_subentry(
+            entry,
+            ConfigSubentry(
+                data=MappingProxyType(data),
+                subentry_type=SUBENTRY_TYPE_ANNIVERSARY,
+                title=data[CONF_NAME],
+                unique_id=unique_id,
+            ),
         )
+        return self.async_abort(reason="imported")

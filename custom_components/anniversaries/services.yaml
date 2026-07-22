@@ -1,0 +1,40 @@
+export:
+  name: Export anniversaries
+  description: Export all anniversaries as portable CSV or iCalendar text.
+  fields:
+    format:
+      name: Format
+      description: The output format.
+      required: true
+      default: csv
+      selector:
+        select:
+          options:
+            - csv
+            - ics
+  response:
+    optional: false
+
+import:
+  name: Import anniversaries
+  description: Create or update anniversaries from exported CSV or iCalendar text.
+  fields:
+    format:
+      name: Format
+      description: The format of the supplied content.
+      required: true
+      default: csv
+      selector:
+        select:
+          options:
+            - csv
+            - ics
+    content:
+      name: Content
+      description: CSV or iCalendar text to import.
+      required: true
+      selector:
+        text:
+          multiline: true
+  response:
+    optional: false

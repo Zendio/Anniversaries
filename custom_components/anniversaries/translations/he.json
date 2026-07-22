@@ -1,63 +1,122 @@
 {
+  "title": "Anniversaries",
   "config": {
-    "title": "ימי-שנה",
     "step": {
       "user": {
-        "title": "ימי שנה",
-        "description": "הכנס שם לחיישן והגדר פרמטרים. עוד מידע בכתובת https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "שם ידידותי",
-          "date": "תאריך ראשון (yyyy-mm-dd) או (mm-dd) אם התאריך הראשון לא ידוע",
-          "one_time": "אירוע חד-פעמי",
-          "show_half_anniversary": "הצג ערכי חצי הזמן",
-          "count_up": "Count up (count down is default)"
-        }
-      },
-      "icons": {
-        "title": "ימי שנה",
-        "description": "הכנס שם לחיישן והגדר פרמטרים. עוד מידע בכתובת https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "סמל",
-          "icon_today": "סמל כשהתאריך הוא היום",
-          "days_as_soon": "מספר הימים הנחשבים 'בקרוב'",
-          "icon_soon": "סמל כשהתאריך 'בקרוב'"
-        }
+        "title": "Anniversaries",
+        "description": "Set up the Anniversaries helper. You can add anniversaries in the next step."
       }
-    },
-    "error": {
-      "invalid_date": "תאריך לא תקין. נא הכנס תאריך בפורמט 'YYYY-MM-DD' או 'MM-DD'"
     },
     "abort": {
-      "already_configured": "This anniversary is already configured",
-      "already_in_progress": "This anniversary is already being configured"
+      "single_instance_allowed": "Only one Anniversaries integration can be configured.",
+      "already_configured": "Anniversaries is already configured.",
+      "imported": "The anniversary was imported into Anniversaries."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "ימי-שנה",
-        "description": "שנה פרמטרים לחיישן. עוד מידע בכתובת - https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "שם ידידותי",
-          "date": "תאריך ראשון (yyyy-mm-dd) או (mm-dd) אם התאריך הראשון לא ידוע",
-          "one_time": "אירוע חד-פעמי",
-          "show_half_anniversary": "הצג ערכי חצי הזמן",
-          "count_up": "Count up (count down is default)"
+  "config_subentries": {
+    "anniversary": {
+      "title": "Anniversary",
+      "step": {
+        "user": {
+          "title": "Add anniversary",
+          "description": "Choose what this date represents and how it behaves.",
+          "data": {
+            "name": "שם ידידותי",
+            "anniversary_type": "Type",
+            "date_source": "Date source",
+            "group": "Calendar group (optional)",
+            "count_up": "Count up (count down is default)",
+            "one_time": "אירוע חד-פעמי",
+            "show_half_anniversary": "הצג ערכי חצי הזמן"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit anniversary",
+          "description": "Change the anniversary details.",
+          "data": {
+            "name": "שם ידידותי",
+            "anniversary_type": "Type",
+            "date_source": "Date source",
+            "group": "Calendar group (optional)",
+            "count_up": "Count up (count down is default)",
+            "one_time": "אירוע חד-פעמי",
+            "show_half_anniversary": "הצג ערכי חצי הזמן"
+          }
+        },
+        "date": {
+          "title": "Date source",
+          "description": "A fixed date may use YYYY-MM-DD, or MM-DD when the original year is unknown.",
+          "data": {
+            "date": "תאריך ראשון (yyyy-mm-dd) או (mm-dd) אם התאריך הראשון לא ידוע",
+            "date_entity": "Date or input datetime entity",
+            "date_template": "Date template"
+          }
+        },
+        "display": {
+          "title": "Display options",
+          "description": "Configure leap-day behavior and dynamic icons.",
+          "data": {
+            "leap_day_policy": "Leap-day policy",
+            "icon_normal": "סמל",
+            "icon_today": "סמל כשהתאריך הוא היום",
+            "days_as_soon": "מספר הימים הנחשבים 'בקרוב'",
+            "icon_soon": "סמל כשהתאריך 'בקרוב'"
+          }
         }
       },
-      "icons": {
-        "title": "ימי שנה",
-        "description": "שנה פרמטרים לחיישן. עוד מידע בכתובת - https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "סמל",
-          "icon_today": "סמל כשהתאריך הוא היום",
-          "days_as_soon": "מספר הימים הנחשבים 'בקרוב'",
-          "icon_soon": "סמל כשהתאריך 'בקרוב'"
-        }
+      "error": {
+        "invalid_date": "תאריך לא תקין. נא הכנס תאריך בפורמט 'YYYY-MM-DD' או 'MM-DD'"
+      },
+      "abort": {
+        "reconfigure_successful": "The anniversary was updated."
+      }
+    }
+  },
+  "selector": {
+    "anniversary_type": {
+      "options": {
+        "birthday": "Birthday",
+        "wedding": "Wedding anniversary",
+        "memorial": "Memorial",
+        "custom": "Custom"
       }
     },
-    "error": {
-      "invalid_date": "תאריך לא תקין. נא הכנס תאריך בפורמט 'YYYY-MM-DD' או 'MM-DD'"
+    "date_source": {
+      "options": {
+        "fixed": "Fixed date",
+        "entity": "Date entity",
+        "template": "Template"
+      }
+    },
+    "leap_day_policy": {
+      "options": {
+        "february_28": "Use February 28",
+        "march_1": "Use March 1",
+        "leap_years_only": "Leap years only"
+      }
+    }
+  },
+  "issues": {
+    "invalid_date_source": {
+      "title": "Invalid date source for {name}",
+      "description": "The configured date source for {name} does not currently return a supported date.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Repair {name}",
+            "description": "Replace the invalid source with a fixed YYYY-MM-DD or MM-DD date.",
+            "data": {
+              "date": "Replacement date"
+            }
+          }
+        },
+        "error": {
+          "invalid_date": "Enter a valid YYYY-MM-DD or MM-DD date."
+        },
+        "abort": {
+          "anniversary_not_found": "This anniversary no longer exists."
+        }
+      }
     }
   }
 }

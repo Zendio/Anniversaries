@@ -1,63 +1,122 @@
 {
+  "title": "Jubilea",
   "config": {
-    "title": "Verjaardagen",
     "step": {
       "user": {
-        "title": "Verjaardagen",
-        "description": "Voer de sensornaam in en configureer sensorparameters. Meer info op https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "Vriendelijke naam",
-          "date": "Eerste Datum (yyyy-mm-dd) of (mm-dd) als het jaar niet bekend is.",
-          "one_time": "One Time Event (Non-recurring)",
-          "show_half_anniversary": "Show Half Anniversary Attributes",
-          "count_up": "Count up (count down is default)"
-        }
-      },
-      "icons": {
-        "title": "Verjaardagen",
-        "description": "Voer de sensornaam in en configureer sensorparameters. Meer info op https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "Icoon",
-          "icon_today": "Icoon als de verjaardag vandaag is",
-          "days_as_soon": "Aantal dagen vanaf iets binnenkort is",
-          "icon_soon": "Icoon als een verjaardag binnenkort is"
-        }
+        "title": "Jubilea",
+        "description": "Stel de Jubilea-helper in. In de volgende stap kun je een jubileum toevoegen."
       }
-    },
-    "error": {
-      "invalid_date": "De datum is niet geldig. Gelieve een geldige datum in te geven 'YYYY-MM-DD' of 'MM-DD'"
     },
     "abort": {
-      "already_configured": "This anniversary is already configured",
-      "already_in_progress": "This anniversary is already being configured"
+      "single_instance_allowed": "Er kan maar één Jubilea-integratie worden ingesteld.",
+      "already_configured": "Jubilea is al ingesteld.",
+      "imported": "Het jubileum is in Jubilea geïmporteerd."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Verjaardagen",
-        "description": "Wijzig sensorparameters. Meer info op https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "Vriendelijke naam",
-          "date": "Eerste Datum (yyyy-mm-dd) of (mm-dd) als het jaar niet bekend is.",
-          "one_time": "One Time Event (Non-recurring)",
-          "show_half_anniversary": "Show Half Anniversary Attributes",
-          "count_up": "Count up (count down is default)"
+  "config_subentries": {
+    "anniversary": {
+      "title": "Jubileum",
+      "step": {
+        "user": {
+          "title": "Jubileum toevoegen",
+          "description": "Kies wat deze datum voorstelt en hoe deze zich gedraagt.",
+          "data": {
+            "name": "Naam",
+            "anniversary_type": "Type",
+            "date_source": "Datumbron",
+            "group": "Kalendergroep (optioneel)",
+            "count_up": "Dagen sinds de vorige keer tellen",
+            "one_time": "Eenmalige gebeurtenis",
+            "show_half_anniversary": "Halve jubilea opnemen"
+          }
+        },
+        "reconfigure": {
+          "title": "Jubileum wijzigen",
+          "description": "Wijzig de gegevens van het jubileum.",
+          "data": {
+            "name": "Naam",
+            "anniversary_type": "Type",
+            "date_source": "Datumbron",
+            "group": "Kalendergroep (optioneel)",
+            "count_up": "Dagen sinds de vorige keer tellen",
+            "one_time": "Eenmalige gebeurtenis",
+            "show_half_anniversary": "Halve jubilea opnemen"
+          }
+        },
+        "date": {
+          "title": "Datumbron",
+          "description": "Een vaste datum gebruikt JJJJ-MM-DD, of MM-DD wanneer het oorspronkelijke jaar onbekend is.",
+          "data": {
+            "date": "Datum",
+            "date_entity": "Datum- of invoer-datumtijdentiteit",
+            "date_template": "Datumsjabloon"
+          }
+        },
+        "display": {
+          "title": "Weergaveopties",
+          "description": "Stel schrikkeldaggedrag en dynamische iconen in.",
+          "data": {
+            "leap_day_policy": "Schrikkeldagbeleid",
+            "icon_normal": "Normaal icoon",
+            "icon_today": "Icoon wanneer het vandaag is",
+            "days_as_soon": "Aantal dagen dat als binnenkort geldt",
+            "icon_soon": "Icoon wanneer binnenkort"
+          }
         }
       },
-      "icons": {
-        "title": "Verjaardagen",
-        "description": "Wijzig sensorparameters. Meer info op https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "Icoon",
-          "icon_today": "Icoon als de verjaardag vandaag is",
-          "days_as_soon": "Aantal dagen vanaf iets binnenkort is",
-          "icon_soon": "Icoon als een verjaardag binnenkort is"
-        }
+      "error": {
+        "invalid_date": "Voer een geldige datum als JJJJ-MM-DD of MM-DD in."
+      },
+      "abort": {
+        "reconfigure_successful": "Het jubileum is bijgewerkt."
+      }
+    }
+  },
+  "selector": {
+    "anniversary_type": {
+      "options": {
+        "birthday": "Verjaardag",
+        "wedding": "Huwelijksjubileum",
+        "memorial": "Herdenkingsdag",
+        "custom": "Anders"
       }
     },
-    "error": {
-      "invalid_date": "De datum is niet geldig. Gelieve een geldige datum in te geven 'YYYY-MM-DD' of 'MM-DD'"
+    "date_source": {
+      "options": {
+        "fixed": "Vaste datum",
+        "entity": "Datumentiteit",
+        "template": "Sjabloon"
+      }
+    },
+    "leap_day_policy": {
+      "options": {
+        "february_28": "Gebruik 28 februari",
+        "march_1": "Gebruik 1 maart",
+        "leap_years_only": "Alleen schrikkeljaren"
+      }
+    }
+  },
+  "issues": {
+    "invalid_date_source": {
+      "title": "Ongeldige datumbron voor {name}",
+      "description": "De ingestelde datumbron voor {name} levert momenteel geen ondersteunde datum op.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} repareren",
+            "description": "Vervang de ongeldige bron door een vaste datum als JJJJ-MM-DD of MM-DD.",
+            "data": {
+              "date": "Vervangende datum"
+            }
+          }
+        },
+        "error": {
+          "invalid_date": "Voer een geldige datum als JJJJ-MM-DD of MM-DD in."
+        },
+        "abort": {
+          "anniversary_not_found": "Dit jubileum bestaat niet meer."
+        }
+      }
     }
   }
 }

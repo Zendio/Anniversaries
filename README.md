@@ -1,104 +1,145 @@
-# Anniversaries
+# Anniversaries for Home Assistant
 
-> Version 7 requires Home Assistant 2026.7 or newer. Existing UI entity unique IDs
-> are migrated, while the sensor unit is standardized from free text such as
-> `Days` to Home Assistant's `d` unit.
+Anniversaries is a calendar-first Home Assistant integration for birthdays,
+weddings, memorials and other yearly or one-time dates. It creates a countdown
+sensor for each date, a native aggregate calendar and optional calendars per
+group.
 
-The 'anniversaries' component is a Home Assistant custom sensor which counts down to a recurring date such as birthdays, but can be used for any anniversary which occurs annually on the same date.
+Version 8 requires Home Assistant 2026.7 or newer. Existing version 7 and older
+entries are consolidated automatically into one integration with anniversary
+subentries. Existing sensor entity IDs and unique IDs are preserved.
 
-Any configured anniversaries are added to `calendar.anniversaries`, which shows the next configured anniversary and returns sorted upcoming events to calendar consumers.
+## Highlights
 
-## Table of Contents
-
-* [Installation](#installation)
-  * [Manual Installation](#manual-installation)
-  * [Installation via HACS](#installation-via-hacs)
-* [Configuration](#configuration)
-  * [Configuration Parameters](#configuration-parameters)
-* [State and Attributes](#state-and-attributes)
-  * [State](#state)
-  * [Attributes](#attributes)
-  * [Notes about unit of measurement](#notes-about-unit-of-measurement)
+- Configure every anniversary from the Home Assistant UI.
+- Use a fixed date, a `date`/`input_datetime` entity or a tracked template.
+- Choose birthday, wedding, memorial or custom as the anniversary type.
+- Organize dates into groups such as Family or Work; each group gets a calendar.
+- Choose how 29 February behaves in non-leap years: 28 February, 1 March or leap
+  years only.
+- Show optional half-anniversary calendar events and attributes.
+- Create, edit and remove dates from Home Assistant's native calendar UI.
+- Export and restore the full collection as CSV or iCalendar text.
+- Repair an invalid dynamic date source directly from Home Assistant Repairs.
+- Download privacy-safe diagnostics: names, dates, entity IDs and templates are
+  excluded.
+- Enable the disabled-by-default date sensor when an automation needs the next
+  occurrence as a native date value.
 
 ## Installation
 
-### MANUAL INSTALLATION
+### HACS
 
-1. Download the `anniversaries.zip` file from the
-   [latest release](https://github.com/pinkywafer/anniversaries/releases/latest).
-2. Unpack the release and copy the `custom_components/anniversaries` directory
-   into the `custom_components` directory of your Home Assistant
-   installation.
-3. Configure the `anniversaries` sensor.
-4. Restart Home Assistant.
+1. Open HACS and search for **Anniversaries**.
+2. Install the integration and restart Home Assistant.
+3. Go to **Settings > Devices & services > Add integration** and select
+   **Anniversaries**.
 
-### INSTALLATION VIA HACS
+### Manual
 
-1. Ensure that [HACS](https://custom-components.github.io/hacs/) is installed.
-2. Search for and install the "anniversaries" integration.
-3. Configure the `anniversaries` sensor.
-4. Restart Home Assistant.
+1. Download `anniversaries.zip` from the
+   [latest release](https://github.com/Zendio/Anniversaries/releases/latest).
+2. Create `/config/custom_components/anniversaries` if it does not exist.
+3. Extract the **contents** of the zip into that directory. `manifest.json`
+   should end up at `/config/custom_components/anniversaries/manifest.json`.
+4. Restart Home Assistant and add the integration from **Devices & services**.
 
-## Configuration
+## Managing dates
 
-Anniversaries can be configured from the integrations menu or imported from `configuration.yaml`. YAML entries are converted into normal config entries so they can use the modern Home Assistant entity registry and reload lifecycle.
+The integration has one top-level entry. Open it and use **Add entry** to add an
+anniversary. Each item can be reconfigured or removed independently.
 
-### Config Flow
+Accepted fixed date formats are:
 
-In Configuration/Integrations click on the + button, select Anniversaries and configure the options on the form.
+- `YYYY-MM-DD` when the original year is known, for example `1988-04-12`.
+- `MM-DD` when the year is unknown, for example `04-12`.
 
-### configuration.yaml
+A one-time date must include a year. A dynamic entity must be from the `date` or
+`input_datetime` domain. A template must render either of the accepted formats.
+The integration updates immediately when the source entity or template changes.
 
-Add `anniversaries` sensor in your `configuration.yaml`. The following example adds two sensors - Shakespeare's birthday and wedding anniversary!
+Legacy YAML remains accepted and is imported into the UI automatically:
 
 ```yaml
-# Example configuration.yaml entry
-
 anniversaries:
   sensors:
-  - name: Shakespeare's Birthday
-    date: '1564-04-23'
-  - name: Shakespeare's Wedding Anniversary
-    date: '1582-11-27'
+    - name: Shakespeare's Birthday
+      date: "1564-04-23"
+    - name: Unknown year
+      date: "11-27"
+      anniversary_type: wedding
+      group: Family
 ```
 
-### CONFIGURATION PARAMETERS
+UI configuration is recommended for new installations.
 
-|Parameter |Optional|Description
-|:----------|----------|------------
-| `name` | No | Friendly name
-|`date` | Either `date` or `date_template` MUST be included | date in format `'YYYY-MM-DD'` (or `'MM-DD'` if year is unknown)
-|`date_template` | Either `date` or `date_template` MUST be included | Template to evaluate date from _(Note this is ONLY available in YAML configuration)_ The template must return a string in either `'YYYY-MM-DD'` or `'MM-DD'` format, ie: `date_template: '{{ states("input_datetime.your_input_datetime") \| string }}'`
-| `count_up` | Yes | `true` or `false` changes the state to count up from a date (can be useful for non-recurring events) **Default**: `false`
-| `one_time` | Yes | `true` or `false`. For a one-time event (Non-recurring) **Default**: `false`
-| `show_half_anniversary` | Yes | `true` or `false`. Enables the `half_anniversary_date` and `days_until_half_anniversary` attributes. **Default**: `false`
-| `unit_of_measurement` | Deprecated | Accepted in YAML for compatibility but ignored; Home Assistant's standard `d` unit is always used
-| `id_prefix` | Deprecated | Accepted in YAML to keep imported entries stable, but no longer forces an entity ID. Rename entities from their Home Assistant entity settings
-| `icon_normal` | Yes | Default icon **Default**:  `mdi:calendar-blank`
-| `icon_today` | Yes | Icon if the anniversary is today **Default**: `mdi:calendar-star`
-| `days_as_soon` | Yes | Days in advance to display the icon defined in `icon_soon` **Default**: 1
-| `icon_soon` | Yes | Icon if the anniversary is 'soon' **Default**: `mdi:calendar`
+## Entities and calendar events
 
-## State and Attributes
+Each anniversary creates a sensor whose state is the number of days until the
+next occurrence. With **Count up** enabled it instead reports the days since the
+most recent occurrence. The sensor uses Home Assistant's native `d` unit.
 
-### State
+Useful attributes include `date`, `next_date`, `weeks_remaining`,
+`years_at_anniversary`, `current_years`, `anniversary_type`, `group` and, when
+enabled, `half_anniversary_date` and `days_until_half_anniversary`.
 
-* The number of days remaining to the next occurance. (or days since last occurence if you have chosen the count up option)
+`calendar.anniversaries` expands every recurring date across the complete time
+range requested by Home Assistant. Events use stable UIDs, are all-day events
+and show the milestone year in the summary when the original year is known.
 
-### Attributes
+Calendar edits always apply to the complete anniversary series. A generated
+half-anniversary event cannot be edited separately.
 
-* years at anniversary: number of years that will have passed at the occurrence counted down to _(NOT displayed if year is unknown)_
-* current years: number of years have passed since the first occurance (ie, current age)  _(NOT displayed if year is unknown)_
-* date:  The date of the first occurence _(or the date of the next occurence if year is unknown)_
-* next_date: The date of the next occurance
-* weeks_remaining: The number of weeks until the anniversary
-* unit_of_measurement: `d`, Home Assistant's standard unit for days
-* half_anniversary_date: The date of the next half anniversary (if enabled by `show_half_anniversary`)
-* days_until_half_anniversary: The number of days until the next half anniversary
+## Automations
 
-### Notes about unit of measurement
+Use Home Assistant's calendar trigger so notifications remain fully under your
+control:
 
-The sensor uses Home Assistant's standard `d` unit. Home Assistant localizes how this is presented in the user interface.
+```yaml
+automation:
+  - alias: Anniversary reminder
+    triggers:
+      - trigger: calendar
+        entity_id: calendar.anniversaries
+        event: start
+        offset: "-24:00:00"
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          title: Anniversary tomorrow
+          message: "{{ trigger.calendar_event.summary }}"
+```
 
-[patreon-shield]: https://c5.patreon.com/external/logo/become_a_patron_button.png
-[patreon]: https://www.patreon.com/pinkywafer
+## Backup and transfer
+
+Two response actions are available under **Developer tools > Actions**:
+
+- `anniversaries.export` returns `content`, `format` and `count`. Choose `csv`
+  for a complete Anniversaries backup or `ics` for calendar portability.
+- `anniversaries.import` accepts exported `content` and its `format`. Matching
+  stable IDs are updated; new IDs are created, so restoring the same export does
+  not create duplicates.
+
+Dynamic sources are exported as their currently resolved fixed date. This makes
+the export portable to another Home Assistant instance without requiring the
+same helper entities or templates.
+
+## Upgrade notes for version 8
+
+- Multiple legacy integration entries become subentries beneath one hub.
+- Existing registered sensor entity IDs remain linked during migration.
+- Group calendars and the optional next-occurrence date sensors are new
+  entities; adjust their entity IDs if Home Assistant resolves a name conflict.
+- YAML keys `unit_of_measurement`, `date_format` and `id_prefix` remain accepted
+  for migration but are ignored afterward.
+- A backup of Home Assistant before a major upgrade is always recommended.
+
+## Development and support
+
+Every change is checked with Ruff, a Home Assistant 2026.7 test environment,
+Hassfest, HACS validation and a 95% coverage threshold. See
+[QUALITY.md](QUALITY.md) for the maintained quality checklist.
+
+Report problems through [GitHub Issues](https://github.com/Zendio/Anniversaries/issues).
+Please include the integration diagnostics from Home Assistant, which are safe
+to share but may still be reviewed before posting.

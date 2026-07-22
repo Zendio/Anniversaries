@@ -1,63 +1,122 @@
 {
+  "title": "Anniversaries",
   "config": {
-    "title": "Tähtpäevad",
     "step": {
       "user": {
-        "title": "Tähtpäevad",
-        "description": "Sisesta anduri nimi ja määra prameetrid. Rohkem teavet leiad https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "Kuvatav nimi",
-          "date": "Alguse kuupäev (aaaa-kk-pp) või (kk-pp) kui aasta pole oluline",
-          "one_time": "Ühekordne sündmus (ei kordu)",
-          "show_half_anniversary": "Näita pooleaastaseid tähtpäevi",
-          "count_up": "Count up (count down is default)"
-        }
-      },
-      "icons": {
-        "title": "Tähtpäevad",
-        "description": "Kuvatavad ikoonid. Rohkem teavet leiad https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "Ikoon",
-          "icon_today": "Tänase tähtpäeva ikoon",
-          "days_as_soon": "Päevade arv peatse toimumiseni",
-          "icon_soon": "Peatse tähtpäeva ikoon"
-        }
+        "title": "Anniversaries",
+        "description": "Set up the Anniversaries helper. You can add anniversaries in the next step."
       }
-    },
-    "error": {
-      "invalid_date": "Kuupäeva vorming on vale. Sisesta 'aaaa-kk-pp'  või 'kk-pp' vormingus."
     },
     "abort": {
-      "already_configured": "This anniversary is already configured",
-      "already_in_progress": "This anniversary is already being configured"
+      "single_instance_allowed": "Only one Anniversaries integration can be configured.",
+      "already_configured": "Anniversaries is already configured.",
+      "imported": "The anniversary was imported into Anniversaries."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Tähtpäevad",
-        "description": "Muuda anduri sätteid. Rohkem teavet leiad https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "name": "Kuvatav nimi",
-          "date": "Alguse kuupäev (aaaa-kk-pp) või (kk-pp) kui aasta pole oluline",
-          "one_time": "Ühekordne sündmus (ei kordu)",
-          "show_half_anniversary": "Näita pooleaastaseid tähtpäevi",
-          "count_up": "Count up (count down is default)"
+  "config_subentries": {
+    "anniversary": {
+      "title": "Anniversary",
+      "step": {
+        "user": {
+          "title": "Add anniversary",
+          "description": "Choose what this date represents and how it behaves.",
+          "data": {
+            "name": "Kuvatav nimi",
+            "anniversary_type": "Type",
+            "date_source": "Date source",
+            "group": "Calendar group (optional)",
+            "count_up": "Count up (count down is default)",
+            "one_time": "Ühekordne sündmus (ei kordu)",
+            "show_half_anniversary": "Näita pooleaastaseid tähtpäevi"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit anniversary",
+          "description": "Change the anniversary details.",
+          "data": {
+            "name": "Kuvatav nimi",
+            "anniversary_type": "Type",
+            "date_source": "Date source",
+            "group": "Calendar group (optional)",
+            "count_up": "Count up (count down is default)",
+            "one_time": "Ühekordne sündmus (ei kordu)",
+            "show_half_anniversary": "Näita pooleaastaseid tähtpäevi"
+          }
+        },
+        "date": {
+          "title": "Date source",
+          "description": "A fixed date may use YYYY-MM-DD, or MM-DD when the original year is unknown.",
+          "data": {
+            "date": "Alguse kuupäev (aaaa-kk-pp) või (kk-pp) kui aasta pole oluline",
+            "date_entity": "Date or input datetime entity",
+            "date_template": "Date template"
+          }
+        },
+        "display": {
+          "title": "Display options",
+          "description": "Configure leap-day behavior and dynamic icons.",
+          "data": {
+            "leap_day_policy": "Leap-day policy",
+            "icon_normal": "Ikoon",
+            "icon_today": "Tänase tähtpäeva ikoon",
+            "days_as_soon": "Päevade arv peatse toimumiseni",
+            "icon_soon": "Peatse tähtpäeva ikoon"
+          }
         }
       },
-      "icons": {
-        "title": "Tähtpäevad",
-        "description": "Kuvatavad ikoonid. Rohkem teavet leiad https://github.com/pinkywafer/Anniversaries",
-        "data": {
-          "icon_normal": "Ikoon",
-          "icon_today": "Tänase tähtpäeva ikoon",
-          "days_as_soon": "Päevade arv peatse toimumiseni",
-          "icon_soon": "Peatse tähtpäeva ikoon"
-        }
+      "error": {
+        "invalid_date": "Kuupäeva vorming on vale. Sisesta 'aaaa-kk-pp'  või 'kk-pp' vormingus."
+      },
+      "abort": {
+        "reconfigure_successful": "The anniversary was updated."
+      }
+    }
+  },
+  "selector": {
+    "anniversary_type": {
+      "options": {
+        "birthday": "Birthday",
+        "wedding": "Wedding anniversary",
+        "memorial": "Memorial",
+        "custom": "Custom"
       }
     },
-    "error": {
-      "invalid_date": "Kuupäeva vorming on vale. Sisesta 'aaaa-kk-pp'  või 'kk-pp' vormingus."
+    "date_source": {
+      "options": {
+        "fixed": "Fixed date",
+        "entity": "Date entity",
+        "template": "Template"
+      }
+    },
+    "leap_day_policy": {
+      "options": {
+        "february_28": "Use February 28",
+        "march_1": "Use March 1",
+        "leap_years_only": "Leap years only"
+      }
+    }
+  },
+  "issues": {
+    "invalid_date_source": {
+      "title": "Invalid date source for {name}",
+      "description": "The configured date source for {name} does not currently return a supported date.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Repair {name}",
+            "description": "Replace the invalid source with a fixed YYYY-MM-DD or MM-DD date.",
+            "data": {
+              "date": "Replacement date"
+            }
+          }
+        },
+        "error": {
+          "invalid_date": "Enter a valid YYYY-MM-DD or MM-DD date."
+        },
+        "abort": {
+          "anniversary_not_found": "This anniversary no longer exists."
+        }
+      }
     }
   }
 }
