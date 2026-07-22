@@ -17,6 +17,7 @@
     "anniversary": {
       "title": "Anniversary",
       "entry_type": "Anniversary",
+      "initiate_flow": "Add anniversary",
       "step": {
         "user": {
           "title": "Add anniversary",
