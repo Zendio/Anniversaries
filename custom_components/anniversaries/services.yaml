@@ -12,9 +12,6 @@ export:
           options:
             - csv
             - ics
-  response:
-    optional: false
-
 import:
   name: Import anniversaries
   description: Create or update anniversaries from exported CSV or iCalendar text.
@@ -36,5 +33,3 @@ import:
       selector:
         text:
           multiline: true
-  response:
-    optional: false

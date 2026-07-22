@@ -41,6 +41,9 @@ from .const import (
     SUBENTRY_TYPE_ANNIVERSARY,
     normalize_config,
 )
+from .const import (
+    CONFIG_SCHEMA as CONFIG_SCHEMA,
+)
 from .manager import AnniversaryConfigEntry, AnniversaryManager
 from .transfer import TransferRecord, export_records, import_records
 

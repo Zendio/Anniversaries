@@ -16,6 +16,7 @@
   "config_subentries": {
     "anniversary": {
       "title": "Jubileum",
+      "entry_type": "Jubileum",
       "step": {
         "user": {
           "title": "Jubileum toevoegen",

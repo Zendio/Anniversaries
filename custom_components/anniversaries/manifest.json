@@ -5,9 +5,9 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/Zendio/Anniversaries",
-  "issue_tracker": "https://github.com/Zendio/Anniversaries/issues",
   "integration_type": "helper",
   "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Zendio/Anniversaries/issues",
   "requirements": [],
   "version": "8.0.0"
 }
