@@ -17,7 +17,10 @@
     "anniversary": {
       "title": "Jubileum",
       "entry_type": "Jubileum",
-      "initiate_flow": "Jubileum toevoegen",
+      "initiate_flow": {
+        "user": "Jubileum toevoegen",
+        "reconfigure": "Jubileum wijzigen"
+      },
       "step": {
         "user": {
           "title": "Jubileum toevoegen",
