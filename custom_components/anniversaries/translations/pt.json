@@ -103,7 +103,6 @@
   "issues": {
     "invalid_date_source": {
       "title": "Invalid date source for {name}",
-      "description": "The configured date source for {name} does not currently return a supported date.",
       "fix_flow": {
         "step": {
           "init": {

@@ -104,7 +104,6 @@
   "issues": {
     "invalid_date_source": {
       "title": "Ongeldige datumbron voor {name}",
-      "description": "De ingestelde datumbron voor {name} levert momenteel geen ondersteunde datum op.",
       "fix_flow": {
         "step": {
           "init": {
